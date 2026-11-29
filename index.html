@@ -5,6 +5,7 @@
     <!-- imgur blocks hotlinked images (especially on mobile) when a Referer is sent -->
     <meta name="referrer" content="no-referrer">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#020106" />
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -157,6 +158,18 @@
         @keyframes oceanDriftReverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
         @keyframes oceanSwell { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(1.07); } }
         @media (prefers-reduced-motion: reduce) { .wave-track, .wave-swell { animation: none; } }
+
+        /* Touch devices: fade the bottom edge to near-black so iOS Safari, which tints its
+           toolbar from the colour at the page edge, shows a dark bar instead of purple wave. */
+        .bar-tint { display: none; }
+        @media (hover: none) and (pointer: coarse) {
+            .bar-tint {
+                display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none;
+                height: calc(env(safe-area-inset-bottom, 0px) + 90px);
+                background: linear-gradient(180deg, rgba(2, 1, 6, 0) 0%, rgba(2, 1, 6, 0.85) 55%, #020106 85%);
+            }
+            .bar-tint::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background-color: #020106; }
+        }
         .night-overlay { display: none; }
 
         /* Scroll inside a fixed layer instead of scrolling the page. When the page itself
@@ -434,6 +447,7 @@
         </div></div>
     </div>
     <div class="night-overlay"></div>
+    <div class="bar-tint" aria-hidden="true"></div>
 
     <!-- The page itself never scrolls; this layer does (like the VIP Check In app), so
          phone browsers keep their bars still and don't fade grey over the photo. -->
