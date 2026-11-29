@@ -1970,6 +1970,7 @@
         activeYear: '',
         adminViewingYear: '',
         submissionThreshold: 7,
+        weekActivity: null,
         rosters: {},
         submissions: []
     };
@@ -1983,7 +1984,6 @@
         state.submissionThreshold = parseInt(result.submissionThreshold) || 7;
         document.getElementById('loginActiveYear').textContent = state.activeYear;
     }
-
     async function init() {
         document.getElementById('year').textContent = new Date().getFullYear();
         lucide.createIcons();
@@ -2097,6 +2097,7 @@
                 totalHours:     s.total_hours,
                 logs:           JSON.parse(s.logs_json || '[]')
             }));
+            loadWeekActivity();
 
             document.getElementById('ts-greeting').textContent = `Hello ${state.currentUser.name.split(' ')[0]},`;
             document.getElementById('ts-team').textContent = state.currentUser.team || 'No Team';
@@ -3502,10 +3503,30 @@
 
     // Counts back from this week. The current week only counts once it's met, so an
     // in-progress week never breaks the streak.
+    // Weeks when fewer than submissionThreshold students logged hours campus-wide
+    // (breaks, quiet weeks) don't count for or against the streak: they're skipped,
+    // so a break week never breaks a streak. Counts come from the gateway's
+    // weekActivity aggregate, loaded at sign-in; until it loads no weeks are skipped.
+    async function loadWeekActivity() {
+        try {
+            const r = await sb._gw({ action: 'weekActivity', academicYear: state.activeYear });
+            state.weekActivity = (r && r.weeks) || {};
+            renderStudentStats();
+        } catch (e) { /* keep null: no skipping until the counts load */ }
+    }
+
     function weekStreak(totals, reqHours) {
+        const activity = state.weekActivity;
+        const thresh = state.submissionThreshold || 7;
+        const quiet = activity ? (w => (activity[w] || 0) < thresh) : (() => false);
         const met = w => (totals[w] || 0) + 1e-9 >= (reqHours > 0 ? reqHours : 0.01);
         let streak = met(CURRENT_WEEK_ID_AZ) ? 1 : 0;
-        for (let w = shiftWeek(CURRENT_WEEK_ID_AZ, -1); met(w); w = shiftWeek(w, -1)) streak++;
+        let guard = 0;
+        for (let w = shiftWeek(CURRENT_WEEK_ID_AZ, -1); guard++ < 520; w = shiftWeek(w, -1)) {
+            if (quiet(w)) continue;
+            if (!met(w)) break;
+            streak++;
+        }
         return streak;
     }
 
