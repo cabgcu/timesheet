@@ -5074,10 +5074,22 @@
             flakes.length = target;
         }
 
-        let last = performance.now(), t = 0, running = true;
+        // Snow runs for 20 seconds per page load, fading out over the last 1.5s.
+        // Time only counts while the tab is visible.
+        const SNOW_DURATION = 20, SNOW_FADE = 1.5;
+        let last = performance.now(), t = 0, elapsed = 0, running = true, finished = false;
         function frame(ts) {
             if (!running) return;
+            elapsed += Math.max(0, ts - last) / 1000;
             const dt = Math.min((ts - last) / 1000, 0.05); last = ts; t += dt;
+            if (elapsed >= SNOW_DURATION) {
+                finished = true; running = false;
+                ctx.clearRect(0, 0, W, H);
+                canvas.style.display = 'none';
+                window.removeEventListener('resize', resize);
+                return;
+            }
+            const fade = Math.min(1, (SNOW_DURATION - elapsed) / SNOW_FADE);
             ctx.clearRect(0, 0, W, H);
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             for (let i = 0; i < flakes.length; i++) {
@@ -5086,7 +5098,7 @@
                 f.rot += f.vr * dt;
                 const x = f.x + Math.sin(t * f.swaySpeed + f.phase) * f.sway;
                 if (f.y - f.size > H) { flakes[i] = makeFlake(false); continue; }
-                ctx.globalAlpha = f.alpha;
+                ctx.globalAlpha = f.alpha * fade;
                 if (f.kind === 'dot') {
                     ctx.fillStyle = '#ffffff';
                     ctx.beginPath(); ctx.arc(x, f.y, f.size, 0, Math.PI * 2); ctx.fill();
@@ -5107,7 +5119,7 @@
         window.addEventListener('resize', resize);
         document.addEventListener('visibilitychange', function () {
             if (document.hidden) { running = false; }
-            else if (!running) { running = true; last = performance.now(); requestAnimationFrame(frame); }
+            else if (!running && !finished) { running = true; last = performance.now(); requestAnimationFrame(frame); }
         });
         resize();
         requestAnimationFrame(frame);
