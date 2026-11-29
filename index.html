@@ -64,20 +64,27 @@
     <style>
         /* Palette — frosted glass on a night photo */
         :root {
-            --app-bg: #12092b;
-            --card-bg: rgba(0, 0, 0, 0.45);
-            --solid-bg: #1a1430;
-            --modal-bg: rgba(0, 0, 0, 0.5);
-            --modal-backdrop: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), #12092b url('https://i.imgur.com/J3ZEdiB.png') center / cover no-repeat;
-            --highlight-bg: rgba(255, 255, 255, 0.1);
-            --inset-bg: rgba(0, 0, 0, 0.3);
+            --app-bg: #020106;
+            --card-bg: #16161c;
+            --solid-bg: #1a1a22;
+            --modal-bg: #16161c;
+            --modal-backdrop: rgba(2, 1, 6, 0.72);
+            --highlight-bg: #292935;
+            --inset-bg: #1c1c24;
+            --surface: #202028;
+            --surface-hover: #24242e;
+            --border-card: #2a2a35;
+            --border-input: #2e2e3a;
             --accent-amber: #ffb020;
-            --accent-purple: #a855f7;
+            --accent-purple: #7c4dff;
+            --brand: #6c3bf5;
+            --brand-hover: #7c4dff;
+            --brand-active: #5b2ce6;
             --text-main: #ffffff;
             --text-muted: #9ca3af;
             --text-dim: #6b7280;
-            --line: rgba(255, 255, 255, 0.1);
-            --line-strong: rgba(255, 255, 255, 0.12);
+            --line: #2e2e3a;
+            --line-strong: #3f3f50;
             --font-stack: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
@@ -132,9 +139,25 @@
            scrolling, instead of leaving a strip until the scroll stops. */
         .night-bg {
             position: fixed; top: 0; left: 0; right: 0; height: 100vh; height: 100lvh;
-            z-index: -1; pointer-events: none;
-            background: #12092b url('https://i.imgur.com/J3ZEdiB.png') center / cover no-repeat;
+            z-index: -1; pointer-events: none; overflow: hidden;
+            background-color: #020106;
+            background-image: linear-gradient(180deg, #000000 0%, #03020a 38%, #130830 70%, #381b9e 92%, #6d3df0 100%);
         }
+
+        /* Slow-moving ocean waves along the bottom of the background */
+        .wave-track { position: absolute; left: 0; bottom: -8%; width: 200%; will-change: transform; }
+        .wave-1 { height: 58vh; min-height: 360px; filter: blur(48px); opacity: 0.72; animation: oceanDrift 24s linear infinite; }
+        .wave-2 { height: 46vh; min-height: 290px; bottom: -10%; filter: blur(36px); opacity: 0.8; animation: oceanDriftReverse 18s linear infinite; }
+        .wave-3 { height: 34vh; min-height: 220px; bottom: -12%; filter: blur(28px); opacity: 0.88; animation: oceanDrift 13s linear infinite; }
+        .wave-swell { width: 100%; height: 100%; will-change: transform; }
+        .wave-swell svg { width: 100%; height: 100%; display: block; }
+        .swell-1 { animation: oceanSwell 9s ease-in-out infinite; }
+        .swell-2 { animation: oceanSwell 7s ease-in-out infinite -3s; }
+        .swell-3 { animation: oceanSwell 5.5s ease-in-out infinite -1.5s; }
+        @keyframes oceanDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+        @keyframes oceanDriftReverse { from { transform: translate3d(-50%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
+        @keyframes oceanSwell { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-22px) scaleY(1.07); } }
+        @media (prefers-reduced-motion: reduce) { .wave-track, .wave-swell { animation: none; } }
         .night-overlay { display: none; }
 
         /* Scroll inside a fixed layer instead of scrolling the page. When the page itself
@@ -147,25 +170,22 @@
             overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
         }
 
-        /* Pop-ups sit on the background photo itself rather than a flat black wash. */
+        /* Pop-ups dim the wave background behind them. */
         .modal-backdrop { background: var(--modal-backdrop); }
         .modal-backdrop + .night-glass-card { background: var(--modal-bg); }
 
         /* CARDS — night-mode frosted glass */
+        /* CARDS — flat solid dark surfaces (no blur, shadows or highlights) */
         .night-glass-card {
             background: var(--card-bg);
-            -webkit-backdrop-filter: blur(24px);
-            backdrop-filter: blur(24px);
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
-            border-top-color: rgba(255, 255, 255, 0.12) !important;
-            border-left-color: rgba(255, 255, 255, 0.12) !important;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5), 0 0 40px rgba(124, 58, 237, 0.15) !important;
+            border: 1px solid var(--border-card) !important;
+            box-shadow: none !important;
         }
 
         .night-glass-card-subtle {
             background: var(--inset-bg);
-            border: 1px solid var(--line);
-            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border-input);
+            box-shadow: none !important;
         }
 
         .logo-box {
@@ -177,35 +197,33 @@
 
         /* BUTTONS */
         .night-btn-primary {
-            background: linear-gradient(to right, #9333ea, #2563eb);
+            background: var(--brand);
             color: #fff;
             border: none;
-            box-shadow: 0 10px 15px -3px rgba(88, 28, 135, 0.5);
-            transition: background 0.3s, transform 0.3s, box-shadow 0.3s;
+            transition: background-color 0.15s ease;
         }
-        .night-btn-primary:hover { background: linear-gradient(to right, #a855f7, #3b82f6); transform: translateY(-2px); }
-        .night-btn-primary:active { transform: scale(0.98); }
-        .night-btn-primary:disabled { opacity: 0.7; transform: none; }
+        .night-btn-primary:hover { background: var(--brand-hover); }
+        .night-btn-primary:active { background: var(--brand-active); }
+        .night-btn-primary:disabled { opacity: 0.7; }
 
         /* The big "Log Hours" button */
         .btn-log {
-            background: linear-gradient(to right, #9333ea, #4f46e5);
+            background: var(--brand);
             color: #fff;
             border: none;
-            box-shadow: 0 0 20px rgba(124, 58, 237, 0.3);
-            transition: background 0.3s, transform 0.3s;
+            transition: background-color 0.15s ease;
         }
-        .btn-log:hover { background: linear-gradient(to right, #a855f7, #6366f1); transform: translateY(-2px); }
-        .btn-log:active { transform: scale(0.98); }
+        .btn-log:hover { background: var(--brand-hover); }
+        .btn-log:active { background: var(--brand-active); }
 
         .night-btn-link {
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #d1d5db;
-            transition: background 0.3s, color 0.3s, border-color 0.3s, transform 0.3s;
+            background: var(--surface);
+            border: 1px solid var(--border-input);
+            color: #d4d4d8;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
         }
-        .night-btn-link:hover { background: var(--highlight-bg); border-color: rgba(255, 255, 255, 0.3); color: #fff; transform: translateY(-2px); }
-        .night-btn-link:active { transform: scale(0.97); }
+        .night-btn-link:hover { background: var(--highlight-bg); border-color: #414154; color: #fff; }
+        .night-btn-link:active { background: #23232e; }
 
         /* Default corner radius; any rounded-* class on the button still wins */
         :where(button.night-btn-primary, button.night-btn-link) { border-radius: 0.75rem; }
@@ -214,15 +232,15 @@
         .task-chip {
             padding: 0.4rem 0.85rem;
             border-radius: 9999px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background: rgba(0, 0, 0, 0.4);
-            color: #d1d5db;
+            border: 1px solid var(--border-input);
+            background: var(--surface);
+            color: #d4d4d8;
             font-size: 0.8125rem;
             font-weight: 500;
             text-align: left;
-            transition: background 0.3s, border-color 0.3s, transform 0.3s;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
         }
-        .task-chip:hover { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.3); transform: translateY(-2px); }
+        .task-chip:hover { background: var(--highlight-bg); border-color: #414154; }
 
         /* VIEW SWITCHING LOGIC */
         .view { display: none; opacity: 0; transform: translateY(12px); transition: 0.4s ease; width: 100%; }
@@ -231,29 +249,44 @@
         /* INPUT STYLES */
         .control-input {
             width: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            border: 1px solid var(--line);
+            background: var(--surface);
+            border: 1px solid var(--border-input);
             color: var(--text-main);
             border-radius: 0.75rem;
             padding: 0.875rem 1rem;
             margin-bottom: 0.85rem;
             outline: none;
-            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
-            transition: border-color 0.3s, background-color 0.3s;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
             font: 500 0.9375rem var(--font-stack);
         }
 
-        .control-input::placeholder { color: #4b5563; }
+        .control-input::placeholder { color: #71717a; }
 
-        .control-input:focus { border-color: var(--accent-amber); background-color: rgba(0, 0, 0, 0.7); }
-        #loginView .control-input:focus, #gateModal .control-input:focus { border-color: var(--accent-purple); }
+        .control-input:hover { border-color: #3f3f50; background-color: var(--surface-hover); }
+        .control-input:focus { border-color: var(--accent-purple); background-color: #23232e; }
+
+        /* Input wrapper with a leading icon (login card) */
+        .input-surface {
+            background-color: var(--surface);
+            border: 1px solid var(--border-input);
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .input-surface:hover { border-color: #3f3f50; background-color: var(--surface-hover); }
+        .input-surface:focus-within { background-color: #23232e; border-color: var(--accent-purple); }
+        .input-surface input::-webkit-outer-spin-button,
+        .input-surface input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .input-surface input[type=number] { -moz-appearance: textfield; }
+
+        /* Segmented pill switcher */
+        .seg { background: #0e0e13; border: 1px solid var(--border-card); }
+        .seg-indicator { background: #262632; border: 1px solid #363646; }
 
         /* Keep autofilled fields see-through */
         input:-webkit-autofill,
         input:-webkit-autofill:hover,
         input:-webkit-autofill:focus,
         input:-webkit-autofill:active {
-            -webkit-box-shadow: 0 0 0 30px rgba(255, 255, 255, 0.1) inset !important;
+            -webkit-box-shadow: 0 0 0 30px var(--surface) inset !important;
             -webkit-text-fill-color: white !important;
             transition: background-color 5000s ease-in-out 0s;
         }
@@ -308,6 +341,7 @@
         @keyframes savedFade { 0% { opacity:0; transform:translateY(4px); } 15% { opacity:1; transform:translateY(0); } 75% { opacity:1; } 100% { opacity:0; } }
         .saved-flash { animation: savedFade 2s ease forwards; }
 
+        #toast.toast-error { color: #fecdd3; border-color: rgba(244, 63, 94, 0.4) !important; }
         #toast {
             position: fixed;
             bottom: max(32px, calc(env(safe-area-inset-bottom, 0px) + 15px));
@@ -315,15 +349,15 @@
             transform: translateX(-50%);
             width: 90%; max-width: 400px;
             padding: 0.875rem 1.5rem;
-            border-radius: 9999px;
+            border-radius: 0.75rem;
             z-index: 2000;
             display: none;
             text-align: center;
-            background: #fff;
-            color: #18181b;
+            background: #18181f;
+            color: #d1fae5;
+            border: 1px solid rgba(52, 211, 153, 0.4) !important;
             font-size: 0.875rem;
-            font-weight: 600;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+            font-weight: 500;
         }
 
         /* Connect 4 (Drew) */
@@ -385,7 +419,17 @@
 <body class="text-white min-h-[100dvh] w-full relative overflow-x-hidden selection:bg-purple-500/30 font-sans flex flex-col items-center justify-start antialiased custom-scroll">
 
     <!-- Fullscreen Background Image -->
-    <div class="night-bg"></div>
+    <div class="night-bg" aria-hidden="true">
+        <div class="wave-track wave-1"><div class="wave-swell swell-1">
+            <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#5c2ee0" d="M0 160 C180 60 540 60 720 160 C900 260 1260 260 1440 160 C1620 60 1980 60 2160 160 C2340 260 2700 260 2880 160 L2880 320 L0 320 Z"/></svg>
+        </div></div>
+        <div class="wave-track wave-2"><div class="wave-swell swell-2">
+            <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#9a6cff" d="M0 175 C180 75 540 75 720 175 C900 275 1260 275 1440 175 C1620 75 1980 75 2160 175 C2340 275 2700 275 2880 175 L2880 320 L0 320 Z"/></svg>
+        </div></div>
+        <div class="wave-track wave-3"><div class="wave-swell swell-3">
+            <svg viewBox="0 0 2880 320" preserveAspectRatio="none"><path fill="#ebe0ff" d="M0 190 C180 90 540 90 720 190 C900 290 1260 290 1440 190 C1620 90 1980 90 2160 190 C2340 290 2700 290 2880 190 L2880 320 L0 320 Z"/></svg>
+        </div></div>
+    </div>
     <div class="night-overlay"></div>
 
     <!-- The page itself never scrolls; this layer does (like the VIP Check In app), so
@@ -396,37 +440,48 @@
         <div class="flex-1 w-full flex flex-col items-center justify-center py-8 sm:py-10">
 
             <!-- LOGIN VIEW -->
-            <div id="loginView" class="view active mx-auto w-full" style="max-width: min(28rem, calc(100% - 1rem));">
-                <div class="night-glass-card rounded-3xl px-6 py-10 sm:p-10">
-                    <div class="text-center mb-10">
-                        <div class="logo-box mb-4">
-                            <div class="inline-flex items-center justify-center w-24 h-24 rounded-full bg-black/40 border border-white/10 shadow-inner">
-                                <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB Logo" class="w-16 h-16 object-contain card-logo" />
-                            </div>
+            <div id="loginView" class="view active mx-auto w-full" style="max-width: min(436px, calc(100% - 1rem));">
+                <div class="night-glass-card rounded-[24px] p-6 sm:p-7">
+                    <!-- Header row: segmented switcher + logo -->
+                    <div class="login-anim flex items-center justify-between mb-7">
+                        <div role="tablist" aria-label="Login type" class="seg relative inline-flex items-center p-1 rounded-full">
+                            <div class="seg-indicator absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"></div>
+                            <button type="button" role="tab" aria-selected="true" class="relative z-10 px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full text-white min-w-[84px] text-center">Student</button>
+                            <button type="button" role="tab" aria-selected="false" onclick="showGate()" class="relative z-10 px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full text-zinc-400 hover:text-zinc-200 transition-colors min-w-[84px] text-center cursor-pointer">Staff</button>
                         </div>
-                        <h3 class="text-3xl font-bold tracking-tight mb-2 text-white">Welcome Back</h3>
-                        <p class="text-sm text-gray-400 font-light">Enter your Student ID for <span id="loginActiveYear" class="text-[#c084fc] font-medium">...</span>.</p>
-                    </div>
-
-                    <div class="mb-6 space-y-2">
-                        <label for="loginStudentID" class="text-sm font-medium text-gray-200 block text-center">Student ID</label>
-                        <div class="relative">
-                            <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-                                <svg class="h-5 w-5 text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><circle cx="8" cy="12" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h4"></path></svg>
-                            </div>
-                            <input type="number" id="loginStudentID" class="control-input !mb-0 !px-11 text-center !bg-black/30 focus:!bg-black/50" placeholder="e.g. 123456" autocomplete="off" onkeyup="if(event.key==='Enter') studentLogin()"/>
+                        <div class="w-9 h-9 rounded-full bg-[#202028] border border-[#2e2e3a] flex items-center justify-center overflow-hidden">
+                            <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB Logo" class="w-6 h-6 object-contain" />
                         </div>
                     </div>
 
-                    <button class="w-full night-btn-primary font-semibold py-3.5 rounded-xl flex justify-center items-center gap-2 text-base" id="loginBtn" onclick="studentLogin()">
-                        <span class="text-white">Sign In</span>
-                        <div class="loader" id="loginLoader"></div>
-                    </button>
+                    <h1 class="login-anim text-[22px] sm:text-2xl font-semibold tracking-tight text-white mb-1.5">Welcome back</h1>
+                    <p class="login-anim text-sm text-zinc-400 mb-6">Enter your Student ID for <span id="loginActiveYear" class="text-[#b79bff] font-medium">...</span>.</p>
 
-                    <div class="mt-8 pt-6 border-t border-white/10 flex flex-col items-center gap-2">
-                        <span class="text-gray-500 text-[0.6875rem] tracking-wide">© <span id="year"></span> Canyon Activities Board</span>
-                        <button class="transition-colors bg-transparent border-none text-sm cursor-pointer text-[#c084fc] hover:text-[#d8b4fe] p-1" onclick="showGate()">Staff Access</button>
+                    <div class="login-anim space-y-3.5">
+                        <label for="loginStudentID" class="sr-only">Student ID</label>
+                        <div class="input-surface rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
+                            <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><circle cx="8" cy="12" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h4"></path></svg>
+                            <input type="number" inputmode="numeric" id="loginStudentID" class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" placeholder="Enter your Student ID" autocomplete="off" onkeyup="if(event.key==='Enter') studentLogin()"/>
+                        </div>
+
+                        <div class="pt-2">
+                            <button class="w-full night-btn-primary py-3 rounded-xl text-sm font-semibold text-white flex justify-center items-center cursor-pointer" id="loginBtn" onclick="studentLogin()">
+                                <span>Sign in</span>
+                                <div class="loader" id="loginLoader"></div>
+                            </button>
+                        </div>
                     </div>
+
+                    <div class="login-anim flex items-center gap-3 my-6">
+                        <div class="h-px flex-1 bg-[#2a2a35]"></div>
+                        <span class="text-[11px] font-medium tracking-wider uppercase text-zinc-400">Canyon Activities Board</span>
+                        <div class="h-px flex-1 bg-[#2a2a35]"></div>
+                    </div>
+
+                    <p class="login-anim text-center text-xs text-zinc-400/90 leading-relaxed">
+                        &copy; <span id="year"></span> CAB &middot; Staff member?
+                        <button type="button" onclick="showGate()" class="text-zinc-300 hover:text-white underline underline-offset-2 decoration-white/30 hover:decoration-white transition-colors cursor-pointer">Staff access</button>
+                    </p>
                 </div>
             </div>
 
@@ -1919,32 +1974,9 @@
         switchView('login');
         
         // GSAP Entrance Animations with Elastic Logo Reveal
-        const tl = gsap.timeline();
-        tl.fromTo(".night-glass-card", 
-            { opacity: 0, y: 60 }, 
-            { opacity: 1, y: 0, duration: 1.1, ease: "power4.out" }
-        )
-        .fromTo(".logo-box img", {
-            scale: 0,
-            rotation: 360
-        }, {
-            scale: 1,
-            rotation: 0,
-            duration: 0.9,
-            ease: "elastic.out(1, 0.5)"
-        }, "-=0.6")
-        .fromTo(["#loginView h3", "#loginView p", "#loginView .mb-6", "#loginBtn", "#loginView .mt-8"], {
-            opacity: 0,
-            y: 20
-        }, {
-            opacity: 1,
-            y: 0,
-            stagger: 0.08,
-            duration: 0.5,
-            clearProps: "all"
-        }, "-=0.4");
-
-        gsap.to(".card-logo", { y: -6, duration: 2.2, repeat: -1, yoyo: true, ease: "sine.inOut" });
+        // Simple flat fade-in entrance
+        gsap.fromTo("#loginView .night-glass-card", { opacity: 0 }, { opacity: 1, duration: 0.25, ease: "power1.out" });
+        gsap.fromTo("#loginView .login-anim", { opacity: 0, y: 8 }, { opacity: 1, y: 0, stagger: 0.05, duration: 0.35, ease: "power2.out", clearProps: "all" });
 
         const adminFilter = document.getElementById('adminWeekFilter');
         if (adminFilter && (todayDate.getDay() === 1 || todayDate.getDay() === 2)) adminFilter.value = 'previous';
@@ -4929,7 +4961,7 @@
     function showToast(msg, isError = false) { 
         const t = document.getElementById('toast'); 
         t.textContent = msg; 
-        t.classList.toggle('!text-rose-600', isError);
+        t.classList.toggle('toast-error', isError);
         
         t.style.display = 'block'; 
         gsap.fromTo(t, { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3 });
