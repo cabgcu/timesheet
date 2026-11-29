@@ -442,26 +442,30 @@
             <!-- LOGIN VIEW -->
             <div id="loginView" class="view active mx-auto w-full" style="max-width: min(436px, calc(100% - 1rem));">
                 <div class="night-glass-card rounded-[24px] p-6 sm:p-7">
-                    <!-- Header row: segmented switcher + logo -->
-                    <div class="login-anim flex items-center justify-between mb-7">
+                    <!-- Logo -->
+                    <div class="login-anim flex justify-center mb-5">
+                        <div class="w-24 h-24 rounded-full bg-[#202028] border border-[#2e2e3a] flex items-center justify-center overflow-hidden">
+                            <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB Logo" class="w-16 h-16 object-contain" />
+                        </div>
+                    </div>
+
+                    <!-- Segmented switcher -->
+                    <div class="login-anim flex justify-center mb-6">
                         <div role="tablist" aria-label="Login type" class="seg relative inline-flex items-center p-1 rounded-full">
                             <div class="seg-indicator absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"></div>
                             <button type="button" role="tab" aria-selected="true" class="relative z-10 px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full text-white min-w-[84px] text-center">Student</button>
                             <button type="button" role="tab" aria-selected="false" onclick="showGate()" class="relative z-10 px-4 py-1.5 text-xs sm:text-[13px] font-medium rounded-full text-zinc-400 hover:text-zinc-200 transition-colors min-w-[84px] text-center cursor-pointer">Staff</button>
                         </div>
-                        <div class="w-9 h-9 rounded-full bg-[#202028] border border-[#2e2e3a] flex items-center justify-center overflow-hidden">
-                            <img src="https://i.imgur.com/p2qZOL5.png" alt="CAB Logo" class="w-6 h-6 object-contain" />
-                        </div>
                     </div>
 
-                    <h1 class="login-anim text-[22px] sm:text-2xl font-semibold tracking-tight text-white mb-1.5">Welcome back</h1>
-                    <p class="login-anim text-sm text-zinc-400 mb-6">Enter your Student ID for <span id="loginActiveYear" class="text-[#b79bff] font-medium">...</span>.</p>
+                    <h1 class="login-anim text-center text-[22px] sm:text-2xl font-semibold tracking-tight text-white mb-1.5">Welcome back</h1>
+                    <p class="login-anim text-center text-sm text-zinc-400 mb-6">Enter your Student ID for <span id="loginActiveYear" class="text-[#b79bff] font-medium">...</span>.</p>
 
                     <div class="login-anim space-y-3.5">
                         <label for="loginStudentID" class="sr-only">Student ID</label>
                         <div class="input-surface rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
                             <svg class="w-4 h-4 text-zinc-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"></rect><circle cx="8" cy="12" r="2"></circle><path d="M14 10h4"></path><path d="M14 14h4"></path></svg>
-                            <input type="number" inputmode="numeric" id="loginStudentID" class="w-full bg-transparent text-sm text-white placeholder-zinc-500 focus:outline-none" placeholder="Enter your Student ID" autocomplete="off" onkeyup="if(event.key==='Enter') studentLogin()"/>
+                            <input type="number" inputmode="numeric" id="loginStudentID" class="w-full bg-transparent text-center pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none" placeholder="Enter your Student ID" autocomplete="off" onkeyup="if(event.key==='Enter') studentLogin()"/>
                         </div>
 
                         <div class="pt-2">
