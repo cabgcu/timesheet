@@ -90,6 +90,10 @@
 
         html { background-color: var(--app-bg); color-scheme: dark; }
 
+        /* Laptops/desktops render the UI a bit smaller (Tailwind sizes are in rem,
+           so this scales everything together); phones keep the normal 16px. */
+        @media (min-width: 768px) { html { font-size: 14px; } }
+
         * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
         body {
