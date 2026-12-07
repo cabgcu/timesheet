@@ -2483,8 +2483,15 @@
         renderCameraGallery();
     }
 
-    function cameraStamp(iso) {
-        const [y, m, d] = new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' }).split('-');
+    // Date stamp like "12 7 '26". Uses when the photo was taken; if that's missing, the Monday of
+    // its roll (still-sealed shots are always this week's roll); blank rather than "NaN NaN".
+    function cameraStamp(p) {
+        const taken = p && p.created_at ? new Date(p.created_at) : null;
+        const day = taken && !isNaN(taken)
+            ? taken.toLocaleDateString('en-CA', { timeZone: 'America/Phoenix' })
+            : (p && p.week_identifier) || CURRENT_WEEK_ID_AZ;
+        const [y, m, d] = String(day).split('-');
+        if (!y || !m || !d || isNaN(+m) || isNaN(+d)) return '';
         return `${+m} ${+d} '${y.slice(2)}`;
     }
 
@@ -2512,7 +2519,7 @@
                     ${pending.map(p => `
                     <div class="cam-print cam-pending" style="transform: rotate(${((i++ * 37) % 7) - 3}deg)">
                         <div class="cam-unexposed"><i data-lucide="film" class="w-5 h-5"></i>Developing</div>
-                        <div class="cam-stamp">${cameraStamp(p.created_at)}</div>
+                        <div class="cam-stamp">${cameraStamp(p)}</div>
                         <div class="cam-caption"><span>&mdash; ${escapeHTML(p.student_name)}</span></div>
                     </div>`).join('')}
                 </div>
@@ -2543,7 +2550,7 @@
                     ${w.photos.map(p => `
                     <div class="cam-print" style="transform: rotate(${((i++ * 37) % 7) - 3}deg)" onclick="openCameraPhoto(${p.id})">
                         <img class="cam-img" loading="lazy" alt="Photo by ${escapeHTML(p.student_name)}" src="${escapeHTML(cameraPhotoUrl(p))}" />
-                        <div class="cam-stamp">${cameraStamp(p.created_at)}</div>
+                        <div class="cam-stamp">${cameraStamp(p)}</div>
                         ${cameraSocialPill(p)}
                         <div class="cam-caption">${p.note ? `<span class="cam-note">${escapeHTML(p.note)}</span>` : ''}<span>&mdash; ${escapeHTML(p.student_name)}</span></div>
                     </div>`).join('')}
@@ -2579,7 +2586,7 @@
         cam.viewingId = id;
         const src = cameraPhotoUrl(p);
         document.getElementById('camPhotoImg').src = src;
-        document.getElementById('camPhotoStamp').textContent = cameraStamp(p.created_at);
+        document.getElementById('camPhotoStamp').textContent = cameraStamp(p);
         const note = document.getElementById('camPhotoNote');
         note.textContent = p.note || '';
         note.classList.toggle('hidden', !p.note);
@@ -2787,9 +2794,9 @@
             ctx.shadowColor = 'rgba(255, 110, 0, 0.8)';
             ctx.shadowBlur = stampSize * 0.25;
             const stampX = pad + W - stampSize * 0.8, stampY = pad + H - stampSize * 0.7;
-            ctx.fillText(cameraStamp(p.created_at), stampX, stampY);        // the glow
+            ctx.fillText(cameraStamp(p), stampX, stampY);        // the glow
             ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
-            ctx.fillText(cameraStamp(p.created_at), stampX, stampY);        // crisp digits on top
+            ctx.fillText(cameraStamp(p), stampX, stampY);        // crisp digits on top
 
             // Note, then who took it
             ctx.textAlign = 'left';
@@ -2863,7 +2870,8 @@
             return;
         }
         list.innerHTML = cam.sealed.map((p, i) => {
-            const when = new Date(p.created_at).toLocaleString('en-US', { timeZone: 'America/Phoenix', weekday: 'short', hour: 'numeric', minute: '2-digit' });
+            const taken = p.created_at ? new Date(p.created_at) : null;
+            const when = taken && !isNaN(taken) ? taken.toLocaleString('en-US', { timeZone: 'America/Phoenix', weekday: 'short', hour: 'numeric', minute: '2-digit' }) : 'This week';
             return `
             <div class="flex items-center gap-3 night-glass-card-subtle rounded-xl p-3 border-purple-400/20">
                 <div class="w-10 h-10 shrink-0 rounded-md bg-slate-900 border border-amber-400/30 flex items-center justify-center"><i data-lucide="film" class="w-4 h-4 text-amber-400/70"></i></div>
